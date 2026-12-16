@@ -2,19 +2,19 @@
 
 Firetraps is an Android TV application for operating a rootless ARM64 Alpine Linux virtual machine with QEMU. The app provides VM lifecycle controls, a serial terminal, resource settings, logs, shared-folder synchronization, SSH public-key installation, and read-only Docker diagnostics.
 
-This repository contains the Firetraps Android app source and build scripts. It contains no APK, signing keystore, SSH private key, `authorized_keys`, live VM data, Docker volume, Docker/OCI image, or running-container data. Generated Alpine guest assets are intentionally excluded from Git and recreated by the online build workflow.
+This repository contains the Firetraps Android app source, verified source segments for its persistent initramfs, and build scripts. The generated 79 MB compressed ext4 guest disk is intentionally excluded from Git and recreated by the online build workflow. It contains no APK, signing keystore, SSH private key, `authorized_keys`, live VM data, Docker volume, Docker/OCI image, or running-container data.
 
 ## Runtime assets
 
-The app bundles an Alpine guest root filesystem, a Linux `virt` kernel, and initramfs assets into the APK because these are required to boot the VM. The generated images are not stored in Git. The guest root filesystem includes Docker Engine software so the app's guest-management features can work; it does not contain Docker image layers or live containers. These guest assets are not Docker/OCI container images.
+The app bundles an Alpine guest root filesystem, a Linux `virt` kernel, and initramfs assets into the APK because these are required to boot the VM. The persistent initramfs is stored as three small source segments under `tools/assets/` and reassembled before packaging. The kernel and small boot-probe initramfs are generated from checksum-pinned Alpine inputs; the larger ext4 guest disk is built online. The guest root filesystem includes Docker Engine software so the app's guest-management features can work; it does not contain Docker image layers or live containers. These guest assets are not Docker/OCI container images.
 
 The persistent initramfs contains a documentation-only VXLAN peer address (`198.51.100.23`). Replace it with a site-specific value in `tools/build_alpine_persistent_initramfs.sh` and rebuild the asset before enabling the optional VXLAN marker. No private LAN endpoint is included.
 
 ## Online build
 
-GitHub Actions rebuilds the generated assets and APK on pushes and can also be started manually from the **Actions → Build Firetraps Android TV app → Run workflow** page. GitHub Copilot is not the build runner; the workflow runs on a GitHub-hosted Ubuntu runner. The resulting debug APK is available as a short-lived workflow artifact. It is not a signed production release.
+GitHub Actions generates the ext4 guest disk and APK on pushes and can also be started manually from the **Actions → Build Firetraps Android TV app → Run workflow** page. GitHub Copilot is not the build runner; the workflow runs on a GitHub-hosted Ubuntu runner. The resulting debug APK is available as a short-lived workflow artifact. It is not a signed production release.
 
-The workflow downloads Alpine inputs from the official Alpine mirror and checks the pinned source archives against SHA-256 digests before generating the guest images. It also packages the ARM64 QEMU libraries from the Termux package index, verifying downloaded packages against that index. Docker is used only as a temporary build environment; Docker images and generated guest assets are not committed.
+The workflow downloads pinned Alpine kernel and minirootfs inputs from the official Alpine mirror, checks their SHA-256 digests, reassembles and verifies the persistent initramfs, and generates the guest disk. It also packages the ARM64 QEMU libraries from the Termux package index, verifying downloaded packages against that index. Docker is used only as a temporary build environment; Docker images, live container data, and the generated ext4 disk are not committed.
 
 ## Build locally
 
@@ -23,7 +23,8 @@ Requirements: JDK 17 or newer, Android SDK Platform 35, Android Build Tools 35.0
 ```sh
 bash tools/fetch_alpine_netboot.sh
 bash tools/build_alpine_initramfs.sh
-bash tools/build_alpine_persistent_initramfs.sh
+cat tools/assets/persistent-initramfs.cpio.gz.part* > app/src/main/assets/alpine/persistent-initramfs.cpio.gz
+printf '%s  %s\n' '9895b8b5dbadd4a101fadcbed6e7e40d4f9241e754023d69a40b3d186924beea' app/src/main/assets/alpine/persistent-initramfs.cpio.gz | sha256sum -c -
 bash tools/build_alpine_root_disk.sh
 python3 tools/bundle_qemu.py --stage-only
 python3 tools/select_qemu_libs.py app/src/main/jniLibs/arm64-v8a

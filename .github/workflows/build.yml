@@ -1,6 +1,7 @@
 name: Build Firetraps Android TV app
 
 on:
+  push:
   workflow_dispatch:
 
 permissions:
@@ -34,7 +35,8 @@ jobs:
         run: |
           bash tools/fetch_alpine_netboot.sh
           bash tools/build_alpine_initramfs.sh
-          bash tools/build_alpine_persistent_initramfs.sh
+          cat tools/assets/persistent-initramfs.cpio.gz.part* > app/src/main/assets/alpine/persistent-initramfs.cpio.gz
+          printf '%s  %s\n' '9895b8b5dbadd4a101fadcbed6e7e40d4f9241e754023d69a40b3d186924beea' app/src/main/assets/alpine/persistent-initramfs.cpio.gz | sha256sum -c -
           bash tools/build_alpine_root_disk.sh
 
       - name: Package ARM64 QEMU libraries

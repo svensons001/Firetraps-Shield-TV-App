@@ -21,14 +21,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install build utilities
         run: |
           sudo apt-get update
           sudo apt-get install --yes binutils cpio curl e2fsprogs gzip
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          android_sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          sdkmanager_path="$(find "$android_sdk/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -n "$sdkmanager_path"
+          yes | "$sdkmanager_path" --licenses >/dev/null || true
+          "$sdkmanager_path" 'platforms;android-35' 'build-tools;35.0.0'
 
       - name: Generate Alpine VM assets
         run: |

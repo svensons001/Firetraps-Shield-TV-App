@@ -48,12 +48,47 @@ jobs:
         run: bash ./gradlew assembleDebug --no-daemon
 
       - name: Record APK digest
-        run: sha256sum app/build/outputs/apk/debug/app-debug.apk
+        run: sha256sum app/build/outputs/apk/debug/app-debug.apk | tee app/build/outputs/apk/debug/app-debug.apk.sha256
 
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: firetraps-shield-tv-app-debug-${{ github.sha }}
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/debug/app-debug.apk.sha256
           if-no-files-found: error
           retention-days: 7
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download debug APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: firetraps-shield-tv-app-debug-${{ github.sha }}
+          path: release
+
+      - name: Publish APK and checksum to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Firetraps SHIELD TV App ${{ github.ref_name }}
+          body: |
+            Automated debug prerelease for `${{ github.ref_name }}`.
+            The APK is signed with the default Android debug key and is not a production release.
+            SHA-256 is available in the attached `.sha256` file.
+          prerelease: true
+          make_latest: false
+          files: |
+            release/app-debug.apk
+            release/app-debug.apk.sha256
+          fail_on_unmatched_files: true
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

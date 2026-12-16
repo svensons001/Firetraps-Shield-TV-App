@@ -1,7 +1,6 @@
 name: Build Firetraps Android TV app
 
 on:
-  push:
   workflow_dispatch:
 
 permissions:

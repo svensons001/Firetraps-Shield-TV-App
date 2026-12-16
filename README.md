@@ -21,10 +21,10 @@ The workflow downloads Alpine inputs from the official Alpine mirror and checks 
 Requirements: JDK 17 or newer, Android SDK Platform 35, Android Build Tools 35.0.0, Python 3, Docker, `cpio`, `curl`, `gzip`, and `binutils`.
 
 ```sh
-./tools/fetch_alpine_netboot.sh
-./tools/build_alpine_initramfs.sh
-./tools/build_alpine_persistent_initramfs.sh
-./tools/build_alpine_root_disk.sh
+bash tools/fetch_alpine_netboot.sh
+bash tools/build_alpine_initramfs.sh
+bash tools/build_alpine_persistent_initramfs.sh
+bash tools/build_alpine_root_disk.sh
 python3 tools/bundle_qemu.py --stage-only
 python3 tools/select_qemu_libs.py app/src/main/jniLibs/arm64-v8a
 ./gradlew assembleDebug --no-daemon

@@ -33,10 +33,10 @@ jobs:
 
       - name: Generate Alpine VM assets
         run: |
-          ./tools/fetch_alpine_netboot.sh
-          ./tools/build_alpine_initramfs.sh
-          ./tools/build_alpine_persistent_initramfs.sh
-          ./tools/build_alpine_root_disk.sh
+          bash tools/fetch_alpine_netboot.sh
+          bash tools/build_alpine_initramfs.sh
+          bash tools/build_alpine_persistent_initramfs.sh
+          bash tools/build_alpine_root_disk.sh
 
       - name: Package ARM64 QEMU libraries
         run: |

@@ -45,7 +45,7 @@ jobs:
           python3 tools/select_qemu_libs.py app/src/main/jniLibs/arm64-v8a
 
       - name: Assemble debug APK
-        run: ./gradlew assembleDebug --no-daemon
+        run: bash ./gradlew assembleDebug --no-daemon
 
       - name: Record APK digest
         run: sha256sum app/build/outputs/apk/debug/app-debug.apk

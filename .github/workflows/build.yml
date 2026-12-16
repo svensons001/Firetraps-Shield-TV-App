@@ -1,0 +1,57 @@
+name: Build Firetraps Android TV app
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install build utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes binutils cpio curl e2fsprogs gzip
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Generate Alpine VM assets
+        run: |
+          ./tools/fetch_alpine_netboot.sh
+          ./tools/build_alpine_initramfs.sh
+          ./tools/build_alpine_persistent_initramfs.sh
+          ./tools/build_alpine_root_disk.sh
+
+      - name: Package ARM64 QEMU libraries
+        run: |
+          python3 tools/bundle_qemu.py --stage-only
+          python3 tools/select_qemu_libs.py app/src/main/jniLibs/arm64-v8a
+
+      - name: Assemble debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Record APK digest
+        run: sha256sum app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firetraps-shield-tv-app-debug-${{ github.sha }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7

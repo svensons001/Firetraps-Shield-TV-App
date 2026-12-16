@@ -1,5 +1,8 @@
 # Firetraps Tool App for Android TV
 
+> **Experimental software:** This app is experimental and not production-ready. It is intended for testing and development only.
+
+
 Firetraps is an Android TV application for operating a rootless ARM64 Alpine Linux virtual machine with QEMU. The app provides VM lifecycle controls, a serial terminal, resource settings, logs, shared-folder synchronization, SSH public-key installation, and read-only Docker diagnostics.
 
 This repository contains the Firetraps Android app source, verified source segments for its persistent initramfs, and build scripts. The generated 79 MB compressed ext4 guest disk is intentionally excluded from Git and recreated by the online build workflow. It contains no APK, signing keystore, SSH private key, `authorized_keys`, live VM data, Docker volume, Docker/OCI image, or running-container data.

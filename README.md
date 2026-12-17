@@ -15,7 +15,7 @@ The persistent initramfs contains a documentation-only VXLAN peer address (`198.
 
 ## Online build
 
-GitHub Actions generates the ext4 guest disk and APK on pushes and can also be started manually from the **Actions → Build Firetraps Android TV app → Run workflow** page. GitHub Copilot is not the build runner; the workflow runs on a GitHub-hosted Ubuntu runner. The resulting debug APK is available as a 7-day workflow artifact. Pushing a version tag (for example, `v0.1.10-debug.1`) also creates a GitHub prerelease with the APK and its SHA-256 file for a durable download. These are debug builds, not production-signed releases.
+GitHub Actions generates the ext4 guest disk and APK on pushes and can also be started manually from the **Actions â Build Firetraps Android TV app â Run workflow** page. GitHub Copilot is not the build runner; the workflow runs on a GitHub-hosted Ubuntu runner. The resulting debug APK is available as a 7-day workflow artifact. Pushing a version tag (for example, `v0.1.10-debug.1`) also creates a GitHub prerelease with the APK and its SHA-256 file for a durable download. These are debug builds, not production-signed releases.
 
 The workflow downloads pinned Alpine kernel and minirootfs inputs from the official Alpine mirror, checks their SHA-256 digests, reassembles and verifies the persistent initramfs, and generates the guest disk. It also packages the ARM64 QEMU libraries from the Termux package index, verifying downloaded packages against that index. Docker is used only as a temporary build environment; Docker images, live container data, and the generated ext4 disk are not committed.
 
@@ -54,4 +54,4 @@ Never commit local `.env` files, private keys, APK signing material, QEMU packag
 
 ## License and third-party components
 
-The MIT license in this repository applies to original Firetraps source code only. Bundled Alpine, Linux kernel, and other third-party components remain subject to their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the corresponding upstream package metadata.
+The PolyForm Noncommercial License 1.0.0 in this repository applies to original Firetraps source code only. Bundled Alpine, Linux kernel, and other third-party components remain subject to their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the corresponding upstream package metadata.

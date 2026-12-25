@@ -54,4 +54,4 @@ Never commit local `.env` files, private keys, APK signing material, QEMU packag
 
 ## License and third-party components
 
-The PolyForm Noncommercial License 1.0.0 in this repository applies to original Firetraps source code only. Bundled Alpine, Linux kernel, and other third-party components remain subject to their own licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the corresponding upstream package metadata.
+MIT License - Copyright (c) 2026 Sven Hotzkow
